@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2-Minute Brain — TikTok OAuth Callback</title>
+<style>
+  body {
+    margin: 0; font-family: system-ui, -apple-system, sans-serif;
+    background: #0f172a; color: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 20px;
+  }
+  .card {
+    max-width: 560px; width: 100%; background: #1e293b;
+    border: 2px solid #fbbf24; border-radius: 20px; padding: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: center;
+  }
+  h1 { margin: 0 0 8px; font-size: 24px; color: #fbbf24; }
+  p { color: #cbd5e1; font-size: 15px; line-height: 1.5; }
+  pre {
+    background: #020617; color: #4ade80; padding: 14px; border-radius: 12px;
+    overflow-x: auto; word-break: break-all; white-space: pre-wrap;
+    font-size: 13px; text-align: left; border: 1px solid #334155;
+  }
+  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  button {
+    cursor: pointer; border: none; border-radius: 12px; padding: 12px 20px;
+    font-weight: 700; font-size: 15px;
+  }
+  .primary { background: #22c55e; color: #020617; }
+  .secondary { background: #38bdf8; color: #020617; }
+  .msg { margin-top: 12px; font-size: 14px; color: #fde047; min-height: 20px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💡 2-Minute Brain — TikTok Connected</h1>
+  <p id="status">Reading authorization response...</p>
+  <pre id="codeBox">Waiting for code...</pre>
+  <div class="btns">
+    <button class="primary" id="downloadBtn" style="display:none;">⬇️ Download tiktok_code.txt</button>
+    <button class="secondary" id="copyBtn" style="display:none;">📋 Copy Code</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  const err = params.get("error");
+  const errDesc = params.get("error_description");
+  const statusEl = document.getElementById("status");
+  const codeBox = document.getElementById("codeBox");
+  const dlBtn = document.getElementById("downloadBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const msgEl = document.getElementById("msg");
+
+  if (code) {
+    statusEl.textContent = "✅ Authorization code received! Click Download and drag tiktok_code.txt into your Antigravity chat.";
+    codeBox.textContent = code;
+    dlBtn.style.display = "inline-block";
+    copyBtn.style.display = "inline-block";
+    dlBtn.onclick = () => {
+      const blob = new Blob([code], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tiktok_code.txt";
+      a.click();
+      msgEl.textContent = "Downloaded tiktok_code.txt! Drag it into chat.";
+    };
+    copyBtn.onclick = async () => {
+      await navigator.clipboard.writeText(code);
+      msgEl.textContent = "Copied to clipboard!";
+    };
+  } else if (err) {
+    statusEl.textContent = "❌ TikTok returned an error:";
+    codeBox.textContent = err + (errDesc ? " — " + errDesc : "");
+  } else {
+    statusEl.textContent = "Ready to receive TikTok OAuth callback.";
+    codeBox.textContent = window.location.href;
+  }
+</script>
+</body>
+</html>
